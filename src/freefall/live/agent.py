@@ -45,6 +45,7 @@ Tools:
   To fill a field: click @"the field", then type "text", then press enter if it should submit.
     open "Google Chrome"    open "Downloads"    open "https://youtube.com"
   To open or switch to an app, a folder or a link, write open "Name" with the app's name as the user said it. Never click a Dock or taskbar icon to open an app: similar icons sit side by side.
+  open brings an app's window forward; opening it again never adds a window. For more windows of an app, open it once, then press {"ctrl" if sys.platform == "win32" else "cmd"}+n once per extra window (four Terminal windows: open "Terminal", then three presses). Visual Studio Code opens a new window with {"ctrl" if sys.platform == "win32" else "cmd"}+shift+n instead.
 - find(target): check whether an element exists and where; returns a ref like t1.
 - check(question): yes/no question about the current screen, answered by a fast verifier. Use it to confirm an outcome instead of guessing.
 - say(text): show a short message on screen (for things the user must read).
