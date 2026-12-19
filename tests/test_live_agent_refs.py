@@ -126,3 +126,28 @@ def test_drag_rejects_ungrounded_destination_coordinates():
             await s.live_stop()
 
     asyncio.run(run())
+
+
+def test_open_reaches_the_app_unchanged_and_the_prompt_offers_it():
+    """Live said "Chrome" and clicked a look-alike Dock icon (Brave, Comet):
+    open "Name" goes to the app as written, with no screen lookup, and the
+    Live prompt and act tool tell Gemini to use it."""
+    from freefall.live.agent import LIVE_PROMPT, TOOLS
+
+    async def run():
+        s = _session()
+        await s.live_start()
+        try:
+            a = s.live
+            for line in ('open "Google Chrome"', 'open "Chrome"', 'open "https://youtube.com"'):
+                resolved, err = await a._resolve_line(line)
+                assert err is None, (line, err)
+                assert resolved == line
+        finally:
+            await s.live_stop()
+
+    asyncio.run(run())
+    assert 'open "Google Chrome"' in LIVE_PROMPT
+    assert "Never click a Dock or taskbar icon to open an app" in LIVE_PROMPT
+    act = next(t for t in TOOLS if t.name == "act")
+    assert 'open "App name"' in act.description

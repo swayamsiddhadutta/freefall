@@ -51,4 +51,31 @@ import Testing
         #expect(resolve("Utilities/Terminal") == nil)  // app names have no slash
         #expect(resolve("~someone") == nil)
     }
+
+    /// A short spoken name opens the one installed app that holds its words
+    /// (Live mode said "Chrome" and clicked Brave's look-alike Dock icon).
+    @Test func shortNamesOpenTheOneAppThatMatches() {
+        let installed: [String: [String]] = [
+            "/Applications": ["Google Chrome.app", "Brave Browser.app", "Claude.app", "Claude Code URL Handler.app",
+                              "Visual Studio Code.app", "ChatGPT.app", "ChatGPT Atlas.app", "DB Browser for SQLite.app"],
+            "/System/Applications": ["Music.app", "Mail.app"],
+        ]
+        func open(_ name: String) -> OpenTarget? {
+            OpenTarget.resolve(name, home: home, isFolder: { _ in false }, list: { installed[$0] ?? [] })
+        }
+        #expect(open("chrome") == .app(path: "/Applications/Google Chrome.app"))
+        #expect(open("Chrome") == .app(path: "/Applications/Google Chrome.app"))
+        #expect(open("brave") == .app(path: "/Applications/Brave Browser.app"))
+        #expect(open("sqlite") == .app(path: "/Applications/DB Browser for SQLite.app"))
+        #expect(open("mail") == .app(path: "/System/Applications/Mail.app"))
+        // An exact name wins over longer names that also hold the word.
+        #expect(open("claude") == .app(path: "/Applications/Claude.app"))
+        #expect(open("ChatGPT") == .app(path: "/Applications/ChatGPT.app"))
+        // Two different apps hold the word: open nothing rather than guess.
+        #expect(open("code") == nil)
+        // Words must be whole: "chrom" and "rave" are no match.
+        #expect(open("chrom") == nil)
+        #expect(open("rave") == nil)
+        #expect(open("!!") == nil)
+    }
 }

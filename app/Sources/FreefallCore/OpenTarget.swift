@@ -77,6 +77,31 @@ public enum OpenTarget: Equatable, Sendable {
         for dir in appDirectories(home: home) {
             if let hit = list(dir).first(where: { $0.lowercased() == want }) { return .app(path: dir + "/" + hit) }
         }
-        return nil
+        return byWords(low, home: home, list: list)
+    }
+
+    /// The one app whose name holds every word asked for ("chrome" ->
+    /// Google Chrome.app), so a short spoken name opens the app meant
+    /// instead of a click on a look-alike Dock icon. Matched here, on the
+    /// Mac: no list of installed apps goes to the model. An exact name
+    /// always wins first (resolve); two different apps matching ("code":
+    /// Visual Studio Code and another) open nothing.
+    static func byWords(_ name: String, home: String, list: (String) -> [String]) -> OpenTarget? {
+        func words(_ s: String) -> [String] {
+            s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+        let asked = words(name.hasSuffix(".app") ? String(name.dropLast(4)) : name)
+        guard !asked.isEmpty else { return nil }
+        var hits: [String: String] = [:]  // lowercased app name -> first path found
+        for dir in appDirectories(home: home) {
+            for entry in list(dir) where entry.lowercased().hasSuffix(".app") {
+                let have = Set(words(String(entry.dropLast(4))))
+                if asked.allSatisfy(have.contains), hits[entry.lowercased()] == nil {
+                    hits[entry.lowercased()] = dir + "/" + entry
+                }
+            }
+        }
+        guard hits.count == 1, let path = hits.values.first else { return nil }
+        return .app(path: path)
     }
 }

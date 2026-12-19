@@ -43,6 +43,8 @@ Tools:
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a       wait 300
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Freefall locates it. A ref from find (@t1) also works. Never write pixel coordinates.
   To fill a field: click @"the field", then type "text", then press enter if it should submit.
+    open "Google Chrome"    open "Downloads"    open "https://youtube.com"
+  To open or switch to an app, a folder or a link, write open "Name" with the app's name as the user said it. Never click a Dock or taskbar icon to open an app: similar icons sit side by side.
 - find(target): check whether an element exists and where; returns a ref like t1.
 - check(question): yes/no question about the current screen, answered by a fast verifier. Use it to confirm an outcome instead of guessing.
 - say(text): show a short message on screen (for things the user must read).
@@ -66,7 +68,7 @@ HEARD_STOP = "refused: the user said stop; nothing runs until they ask again"
 TOOLS = [
     ToolSpec(
         "act",
-        'Run Freefall command lines in order (click @"target", type "text", press KEY, scroll, wait). Use @"description" or a find ref instead of coordinates.',
+        'Run Freefall command lines in order (click @"target", type "text", press KEY, scroll, wait, open "App name"). Use @"description" or a find ref instead of coordinates, and open "App name" to open or switch to an app.',
         {
             "type": "object",
             "properties": {
