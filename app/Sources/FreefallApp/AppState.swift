@@ -1540,6 +1540,8 @@ extension Step {
         case .pressElement: return "Pressed"
         case .typeElement(_, let t): return "Typed \"\(t)\""
         case .focusElement: return "Focused"
+        case .windows(let name): return "Listed windows of \(name)"
+        case .tile(_, let layout): return "Placed window: \(layout.rawValue)"
         case .open(let name): return "Opened \(name)"
         case .pointAt(_, _, let l), .pointElement(_, let l): return l.isEmpty ? "Pointed" : "Pointed at \"\(l)\""
         case .draw(let d): return DrawWords.done(d)

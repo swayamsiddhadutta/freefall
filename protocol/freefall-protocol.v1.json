@@ -23,7 +23,12 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines"],
+  "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines", "window-layout"],
+  "x-window-layout": {
+    "description": "macOS native window placement, sent as computer.commands only with capability window-layout. windows lists only the named app's windows. References are session-local, stable across reordering, never reused, and revalidated before tiling. A tile affects only its referenced window on its current screen's usable area. No activation, input events, tab detachment or implicit window creation. Guide permits inventory only; dry-run computes placement without writing. App-scoped sessions restrict both inventory and placement to their bound app. Titles are untrusted data. Successful results carry a bounded JSON string in observed.window_result; failed placement reports the actual frame in error when available.",
+    "commands": ["windows \"Google Chrome\"", "tile w1 left-third"],
+    "layouts": ["left-half", "right-half", "top-half", "bottom-half", "left-third", "center-third", "right-third", "top-third", "middle-third", "bottom-third", "top-left", "top-right", "bottom-left", "bottom-right", "maximize"]
+  },
   "x-client-errors": ["stale_target", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused"],
   "x-observed-via": ["ax-press", "ax-focus", "ax-insert", "ax-value", "ax-confirm", "pid-events", "hid-events", "dry-run", "noop", "overlay"],
   "x-draw": {

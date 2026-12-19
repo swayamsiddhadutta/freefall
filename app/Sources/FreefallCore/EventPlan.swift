@@ -181,6 +181,8 @@ public enum EventPlanner {
             return []
         case .pressElement, .typeElement, .focusElement:
             return []  // acted on through accessibility, not planned as OS events
+        case .windows, .tile:
+            return []  // native window inventory and placement, never pointer events
         case .open:
             return []  // done through NSWorkspace, not OS input events
         case .copyRegion:

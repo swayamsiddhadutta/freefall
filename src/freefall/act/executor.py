@@ -39,6 +39,7 @@ class ExecResult:
     injected: bool = False
     error: str | None = None
     opened_app: str | None = None
+    window_result: str | None = None
     # What an `open` opened, as the client reports it: app | folder | url | draft.
     opened_kind: str | None = None
 
@@ -58,6 +59,9 @@ class Executor:
 
     async def execute(self, cmd: Command, frame: Frame | None) -> ExecResult:
         res = ExecResult(cmd)
+        if cmd.verb in {"windows", "tile"}:
+            res.error = "window layout needs a supporting Freefall app client"
+            return res
         if cmd.verb in ELEMENT_VERBS:
             # Only a client that sent the element table can act on its ids.
             res.error = "element commands need a client with an element table"

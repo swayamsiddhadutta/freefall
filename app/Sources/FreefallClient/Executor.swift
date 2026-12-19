@@ -276,6 +276,10 @@ public final class Executor {
         if cmd.element != nil {  // only executeElement acts on table ids
             return ExecOutcome(ok: false, error: "bad_command: element commands need an element table", via: "none")
         }
+        if case .windows(let app) = cmd { return listWindows(app) }
+        if case .tile(let ref, let layout) = cmd {
+            return windowLayout.place(ref, layout: layout, mode: mode, allowed: allowedWindowProcess)
+        }
         if case .open(let name) = cmd { return open(name) }
         // The picture travels with the wire command; the session calls copyPicture.
         if case .copyRegion = cmd { return copyPicture(nil) }
@@ -685,6 +689,26 @@ public final class Executor {
         let t = clock.now()
         guard f.perform(action) else { return nil }
         return ExecOutcome(ok: true, via: "ax-confirm", postedAt: t, observed: f.summary, planned: planned)
+    }
+
+    // References live for this client session, across planner tasks and Live turns.
+    lazy var windowLayout = WindowController()
+
+    func allowedWindowProcess(_ process: ProcessIdentity) -> Bool {
+        guard process.pid != ownPID else { return false }
+        if targetApp != nil || boundTarget() != nil { return keyTarget() == process && targetAlive(process) }
+        return targetAlive(process)
+    }
+
+    func listWindows(_ name: String) -> ExecOutcome {
+        guard case .app(let path)? = resolveOpen(name), let pid = runningPID(path),
+              let process = windowLayout.identity(pid) else {
+            return ExecOutcome(ok: false, error: "window_app_not_running", via: "none")
+        }
+        guard allowedWindowProcess(process) else {
+            return ExecOutcome(ok: false, error: "off_target_app", via: "none")
+        }
+        return windowLayout.list(process)
     }
 
     // MARK: - open "name"

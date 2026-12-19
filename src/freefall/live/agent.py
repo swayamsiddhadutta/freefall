@@ -319,7 +319,12 @@ class LiveAgent:
 
     # ---------------------------------------------------------------- lifecycle
     async def start(self) -> None:
-        await self.backend.connect(LIVE_PROMPT, TOOLS)
+        from freefall.brain.prompt import WINDOW_LAYOUT_PROMPT
+
+        prompt = LIVE_PROMPT
+        if "window-layout" in getattr(self.s, "capabilities", ()) and self.s.mode != "guide":
+            prompt += WINDOW_LAYOUT_PROMPT
+        await self.backend.connect(prompt, TOOLS)
         self.metrics.started_t = self.s.clock.now()
         self.loops = [
             asyncio.create_task(self._events()),

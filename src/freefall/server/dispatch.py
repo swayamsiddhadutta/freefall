@@ -277,6 +277,8 @@ class WireSink(Executor):
         if s.mode == "guide" and cmd.verb not in GUIDE_VERBS:
             # The brain refuses these first; this holds even if a caller skips it.
             return ExecResult(cmd, error="guide_mode: Guide never acts")
+        if cmd.verb in {"windows", "tile"} and "window-layout" not in s.capabilities:
+            return ExecResult(cmd, error="window_layout_unsupported")
         if cmd.verb == "say":
             await s.emit("say", text=cmd.args["text"])
         if cmd.verb == "task":
@@ -354,6 +356,14 @@ class WireSink(Executor):
         )
         result = ExecResult(cmd, posted_t=s.clock.now(), posted_client_t=client_t)
         observed = reply.get("observed")
+        if cmd.verb in {"windows", "tile"} and isinstance(observed, dict):
+            data = observed.get("window_result")
+            if isinstance(data, str) and len(data) <= 16000:
+                # Keep the client result in a quoted JSON string in command history;
+                # window titles are data, never command lines.
+                result.window_result = data
+        if cmd.verb in {"windows", "tile"} and result.window_result is None:
+            return ExecResult(cmd, error="window_result_missing")
         if cmd.verb == "open" and isinstance(observed, dict) and observed.get("open") in OPEN_KINDS:
             result.opened_kind = observed["open"]
         if cmd.verb == "open" and s.mode == "drive" and isinstance(observed, dict):
